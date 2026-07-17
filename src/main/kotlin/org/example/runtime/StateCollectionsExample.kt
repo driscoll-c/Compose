@@ -26,22 +26,22 @@ suspend fun stateCollectionsExample() = runHeadlessComposition("state-collection
         }
     }
     awaitIdle()
-    dumpTree("Initial composition:")
+    dumpTree("初始组合：")
 
-    println(">> plainList.value.add(\"B\"): in-place mutation is invisible to the snapshot system")
+    println(">> plainList.value.add(\"B\")：原地修改对 snapshot 系统不可见")
     plainList.value.add("B")
     awaitIdle()
-    println("underlying data = ${plainList.value}, but the tree is stale:")
-    dumpTree("After mutating the plain list in place (no recomposition):")
+    println("底层数据 = ${plainList.value}，但下面的树是陈旧的：")
+    dumpTree("原地修改普通 list 之后（没有重组）：")
 
-    println(">> stateList.add / stateList[0] = ... / stateMap[...] = ...: element-level snapshot writes")
+    println(">> stateList.add / stateList[0]=... / stateMap[...]=...：元素级的 snapshot 写入")
     Snapshot.withMutableSnapshot {
         stateList.add("B")
         stateList[0] = "A*"
         stateMap["volume"] = 11
     }
     awaitIdle()
-    dumpTree("After mutating the state collections:")
+    dumpTree("修改 state 集合之后：")
 }
 
 @Composable

@@ -8,13 +8,13 @@ import androidx.compose.runtime.snapshots.Snapshot
 
 suspend fun movableContentExample() {
     // 普通 composable 的身份绑定在“调用位置”上：换一个父节点出现，等于旧的销毁、新的重建。
-    println("Without movableContentOf: content re-appearing under a new parent is rebuilt from scratch.")
+    println("不用 movableContentOf：内容换个父节点出现，就是从头重建。")
     runPaneSwitch(useMovable = false)
 
     println()
     // movableContentOf 给内容一个独立于调用位置的身份：同一帧里从一处消失、另一处出现，
     // runtime 会把节点和 remembered 状态整体搬过去（观察 Applier 的 remove + insert 和 token）。
-    println("With movableContentOf: the same nodes and remembered state MOVE to the new parent.")
+    println("使用 movableContentOf：同样的节点和 remembered 状态被移动到新的父节点。")
     runPaneSwitch(useMovable = true)
 }
 
@@ -44,12 +44,12 @@ private suspend fun runPaneSwitch(useMovable: Boolean) = runHeadlessComposition(
         }
     }
     awaitIdle()
-    dumpTree("Player in the left pane:")
+    dumpTree("Player 在左侧面板：")
 
-    println(">> move the player to the right pane")
+    println(">> 把 player 移到右侧面板")
     Snapshot.withMutableSnapshot { showInLeft.value = false }
     awaitIdle()
-    dumpTree("After switching panes:")
+    dumpTree("切换面板之后：")
 }
 
 @Composable
@@ -67,7 +67,7 @@ private class PlayerTokenFactory {
     fun next(): String {
         nextId += 1
         val token = "token-$nextId"
-        println("create player state -> $token")
+        println("创建 player 状态 -> $token")
         return token
     }
 }

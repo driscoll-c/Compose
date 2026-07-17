@@ -84,24 +84,21 @@ class HeadlessCompositionHarness internal constructor(
     suspend fun awaitIdle() {
         // headless 环境没有真实屏幕帧，所以要手动发送 snapshot 通知和 frame，
         // 让 Recomposer 有机会把失效的 scope 重组并应用到 Applier。
+        //
+        // 空闲判断用 hasPendingWork（每次调用都实时检查各工作队列），而不是 currentState：
+        // currentState 只在 Recomposer 内部调用 deriveStateLocked() 时才更新，而 movable content
+        // 首次插入的路径（performInitialMovableContentInserts）清空队列后并不会重新推导状态，
+        // currentState 会一直停留在 PendingWork，用它做退出条件会在示例 9 死循环。
         var iterations = 0
         do {
             Snapshot.sendApplyNotifications()
             frameClock.sendFrame(System.nanoTime())
             yield()
-            iterations += 1
-            if (iterations % 5000 == 0) {
-                val field = Recomposer::class.java.getDeclaredField("movableContentAwaitingInsert")
-                field.isAccessible = true
-                val queue = field.get(recomposer) as List<*>
-                println(
-                    "[debug] awaitIdle spinning: state=${recomposer.currentState.value} " +
-                        "hasPendingWork=${recomposer.hasPendingWork} awaitingInsert=${queue.size} " +
-                        "refs=$queue"
-                )
-                check(iterations < 20000) { "awaitIdle stuck" }
+            check(++iterations < 10_000) {
+                "awaitIdle 疑似卡死：state=${recomposer.currentState.value} " +
+                    "hasPendingWork=${recomposer.hasPendingWork}"
             }
-        } while (recomposer.currentState.value > Recomposer.State.Idle || recomposer.hasPendingWork)
+        } while (recomposer.hasPendingWork)
 
         if (!objectsInitialized) {
             // 首次 composition 完成后通知 snapshot 系统：这些对象已经初始化完毕，
@@ -109,6 +106,20 @@ class HeadlessCompositionHarness internal constructor(
             Snapshot.notifyObjectsInitialized()
             objectsInitialized = true
         }
+    }
+
+    suspend fun pumpFrame(frameTimeNanos: Long) {
+        // 只推进“一帧”，并且帧时间戳由调用方指定——给示例 11 这类需要精确控制
+        // 帧节奏的实验用（awaitIdle 用的是真实时间，且会一口气跑到没有任何待办为止）。
+        //
+        // 先把待处理的 snapshot 写入通知出去并让出调度，让 Recomposer 和动画协程
+        // 都走到“等下一帧”的状态；然后发送这一帧。Recomposer 收到帧后会把同一个
+        // 时间戳转发给它内部的 BroadcastFrameClock（withFrameNanos 挂在那上面），
+        // 帧回调里产生的 state 写入会在同一帧内完成重组并应用。
+        Snapshot.sendApplyNotifications()
+        yield()
+        frameClock.sendFrame(frameTimeNanos)
+        yield()
     }
 
     fun dumpTree(title: String) {

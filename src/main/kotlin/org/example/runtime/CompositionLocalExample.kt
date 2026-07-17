@@ -14,11 +14,11 @@ private val LocalDynamicTheme = compositionLocalOf { "unset" }
 private val LocalStaticTheme = staticCompositionLocalOf { "unset" }
 
 suspend fun compositionLocalExample() {
-    println("compositionLocalOf: only the composable that reads .current recomposes.")
+    println("compositionLocalOf：只有读取 .current 的 composable 会重组。")
     runThemeChange(useStatic = false)
 
     println()
-    println("staticCompositionLocalOf: everything under the provider recomposes (cheap reads, expensive writes).")
+    println("staticCompositionLocalOf：provider 之下的内容整体重组（读便宜、写昂贵）。")
     runThemeChange(useStatic = true)
 }
 
@@ -30,25 +30,25 @@ private suspend fun runThemeChange(useStatic: Boolean) = runHeadlessComposition(
     setContent {
         // 根作用域读了 theme.value（为了 provide），所以它自己每次都会重组；
         // 关键看中间不读 local 的 ThemeSection 会不会被连带重组。
-        println("composing provider root")
+        println("正在组合 provider root")
         val local = if (useStatic) LocalStaticTheme else LocalDynamicTheme
         CompositionLocalProvider(local provides theme.value) {
             ThemeSection(useStatic)
         }
     }
     awaitIdle()
-    dumpTree("Initial composition:")
+    dumpTree("初始组合：")
 
-    println(">> theme: light -> dark (watch whether ThemeSection recomposes)")
+    println(">> theme: light -> dark（观察 ThemeSection 是否重组）")
     Snapshot.withMutableSnapshot { theme.value = "dark" }
     awaitIdle()
-    dumpTree("After theme change:")
+    dumpTree("主题变化之后：")
 }
 
 @Composable
 private fun ThemeSection(useStatic: Boolean) {
     // 这一层没有读 local：dynamic 模式下它会被跳过；static 模式下它也会被强制重组。
-    println("composing ThemeSection (does NOT read the local)")
+    println("正在组合 ThemeSection（没有读 local）")
     RuntimeGroup("section") {
         ThemeLabel(useStatic)
     }
@@ -56,7 +56,7 @@ private fun ThemeSection(useStatic: Boolean) {
 
 @Composable
 private fun ThemeLabel(useStatic: Boolean) {
-    println("composing ThemeLabel (reads the local)")
+    println("正在组合 ThemeLabel（读取 local）")
     val theme = if (useStatic) LocalStaticTheme.current else LocalDynamicTheme.current
     RuntimeText("theme=$theme")
 }

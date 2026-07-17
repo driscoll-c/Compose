@@ -9,15 +9,15 @@ import androidx.compose.runtime.snapshots.Snapshot
 suspend fun keyAndSlotExample() {
     // 三组对照：默认 remember 把状态留在 slot 位置上；remember(item) 在 item 变化时丢弃重算；
     // key(item) 让整个 group 拥有可移动的身份，状态跟着 item 走，runtime 发出 move 而不是重建。
-    println("Plain remember: remembered values stay with slot positions.")
+    println("plain remember：remembered 值留在 slot 位置上。")
     runListReorder(SlotMode.PLAIN)
 
     println()
-    println("remember(item): each slot recalculates when a different item reaches that position.")
+    println("remember(item)：当不同的 item 来到某个位置时，该 slot 丢弃旧值重新计算。")
     runListReorder(SlotMode.REMEMBER_KEY)
 
     println()
-    println("key(item): group identity follows the item, so nodes and state MOVE instead of being rebuilt.")
+    println("key(item)：group 身份跟随 item，节点和状态被移动（move）而不是重建。")
     runListReorder(SlotMode.KEY_GROUP)
 }
 
@@ -41,24 +41,32 @@ private suspend fun runListReorder(mode: SlotMode) = runHeadlessComposition(mode
         ListTree(items.value, mode, tokens)
     }
     awaitIdle()
-    dumpTree("Initial order A, B, C:")
+    dumpTree("初始顺序 A, B, C：")
 
     // 只重排列表，不新增或删除元素，用来专注观察 remember 状态如何跟随 slot/key。
     Snapshot.withMutableSnapshot {
         items.value = listOf("C", "A", "B")
     }
     awaitIdle()
-    dumpTree("After reorder to C, A, B:")
+    dumpTree("重排为 C, A, B 之后：")
 }
 
 @Composable
 private fun ListTree(items: List<String>, mode: SlotMode, tokens: RowTokenFactory) {
     RuntimeGroup(mode.label) {
-        items.forEach { item ->
-            when (mode) {
+        if (mode == SlotMode.KEY_GROUP) {
+            items.forEach { item ->
                 // key() 给 group 一个跟随 item 的身份；重排时观察 Applier 输出的 move 日志。
-                SlotMode.KEY_GROUP -> key(item) { Row(item, tokens, mode) }
-                else -> Row(item, tokens, mode)
+                //
+                // 注意：movable group 只在“同一个父 group 的兄弟”之间匹配。key() 必须是循环体的
+                // 直接内容——如果把它包进每次迭代各自的 if/when 分支组里，每个 key group 都成了
+                // 自己包装组的独生子，兄弟间无从匹配，重排就退化成整行销毁重建（key 等于白加）。
+                // 所以这里把 mode 判断提到循环外面，而不是写在循环体内。
+                key(item) { Row(item, tokens, mode) }
+            }
+        } else {
+            items.forEach { item ->
+                Row(item, tokens, mode)
             }
         }
     }
@@ -86,7 +94,7 @@ private class RowTokenFactory {
         // token 记录“最初是为哪个 item 创建的”，重排后是否错位、是否重建一眼就能看出来。
         nextId += 1
         val token = "token-$nextId-created-for-$item"
-        println("create row token -> $token")
+        println("创建 row token -> $token")
         return token
     }
 }

@@ -1,6 +1,6 @@
 # Compose Runtime Examples
 
-Run all examples:
+Run all headless examples:
 
 ```bash
 ./gradlew run
@@ -13,10 +13,29 @@ Run only specific examples by number:
 ./gradlew run --args="4 10"
 ```
 
+Open the windowed UI bridge demo (compose.ui / foundation / material on desktop):
+
+```bash
+./gradlew runUi
+```
+
 The examples are intentionally headless. They use Compose Runtime without Compose UI, so the console
 output shows the runtime mechanics directly.
 
-## Examples
+## Layering
+
+Each package maps to exactly one layer:
+
+```
+material        design system: Button, Text, MaterialTheme       org.example.ui
+foundation      building blocks: Column, Row, scroll, background  org.example.ui
+ui              LayoutNode tree (the real Applier), Modifier,     org.example.ui
+                measure/layout/draw via Skiko/Skia, input
+animation-core  Animatable/tween, driven by a frame clock only    org.example.animation (example 11)
+runtime         slot table, Recomposer, snapshots, Applier API    org.example.runtime (examples 1-10)
+```
+
+## Headless examples — runtime layer (`org.example.runtime`)
 
 1. `SnapshotStateExample.kt`
    - `mutableStateOf`
@@ -68,6 +87,27 @@ output shows the runtime mechanics directly.
     - apply conflicts between mutable snapshots
     - custom `SnapshotMutationPolicy` merging and `neverEqualPolicy`
     - `Snapshot.observe` read tracking — the primitive behind invalidation
+
+## Headless example — animation-core layer (`org.example.animation`)
+
+Still headless, but one layer above runtime: `Animatable`/`tween` are not runtime APIs.
+The example lives in its own package to keep the layer boundary visible.
+
+11. `AnimationExample.kt`
+    - `Animatable` from `animation-core` running headless
+    - `withFrameNanos` driven by hand-fed frame timestamps (deterministic 60fps)
+    - each animation frame is just a state write followed by one recomposition
+
+## UI bridge (`org.example.ui.UiMain.kt`)
+
+A real desktop window (Compose Multiplatform) mirroring the headless examples:
+
+- section 1: example 2's `CounterTree` on a real `LayoutNode` tree, with a live recomposition counter
+- section 2: example 4's `key(item)` reorder — row state follows the item when the list rotates
+- section 3: a custom `Layout {}` showing what the ui layer adds on top of runtime: measure and placement
+
+`LogNode`/`LoggingApplier` in `HeadlessRuntime.kt` correspond to `LayoutNode`/`UiApplier` in compose.ui —
+same Recomposer, different Applier target.
 
 The shared runtime sandbox lives in `HeadlessRuntime.kt`.
 # Compose

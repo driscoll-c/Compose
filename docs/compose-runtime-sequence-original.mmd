@@ -1,0 +1,76 @@
+sequenceDiagram
+    autonumber
+    participant Example as 示例代码<br/>RecompositionExample
+    participant Harness as HeadlessCompositionHarness
+    participant Snapshot as Snapshot 系统
+    participant Clock as BroadcastFrameClock
+    participant Recomposer as Recomposer
+    participant Composition as Composition
+    participant Slot as Slot Table
+    participant Applier as LoggingApplier
+    participant Tree as LogNode 树
+
+    Note over Harness,Composition: runHeadlessComposition 搭环境
+    Harness->>Recomposer: 创建 Recomposer(coroutineContext + frameClock)
+    Harness->>Applier: 创建 LoggingApplier(root)
+    Harness->>Composition: 创建 Composition(applier, recomposer)
+    Harness->>Recomposer: launch { runRecomposeAndApplyChanges() }
+
+    Note over Example,Tree: 第一次 setContent
+    Example->>Harness: setContent { CounterTree(itemCount.value) }
+    Harness->>Composition: composition.setContent(content)
+
+    Example->>Harness: awaitIdle()
+    loop 直到 recomposer.hasPendingWork == false
+        Harness->>Snapshot: sendApplyNotifications()
+        Harness->>Clock: sendFrame(now)
+        Clock->>Recomposer: 唤醒重组循环
+        Recomposer->>Composition: 执行初始 composition
+        Composition->>Slot: 记录 group / remember / node 位置
+        Composition->>Applier: insert counter
+        Applier->>Tree: root.children.add(counter)
+        Composition->>Applier: insert itemCount=1
+        Applier->>Tree: counter.children.add(text)
+        Composition->>Applier: insert dynamic-child-0
+        Applier->>Tree: counter.children.add(child)
+    end
+
+    Note over Example,Tree: state 从 1 改成 3
+    Example->>Snapshot: withMutableSnapshot { itemCount.value = 3 }
+    Snapshot-->>Recomposer: apply observer 通知：有 state 被写入
+    Recomposer->>Composition: 标记读取 itemCount 的 scope 失效
+
+    Example->>Harness: awaitIdle()
+    loop 直到 pending work 清空
+        Harness->>Snapshot: sendApplyNotifications()
+        Harness->>Clock: sendFrame(now)
+        Clock->>Recomposer: 唤醒
+        Recomposer->>Composition: 只重组失效 scope
+        Composition->>Slot: 对比旧 slot 与新调用结果
+        Composition->>Tree: 复用 counter 节点
+        Composition->>Tree: 复用 itemCount 文本节点，更新 name
+        Composition->>Applier: insert dynamic-child-1
+        Applier->>Tree: counter.children.add(index=2)
+        Composition->>Applier: insert dynamic-child-2
+        Applier->>Tree: counter.children.add(index=3)
+    end
+
+    Note over Example,Tree: state 从 3 改成 0
+    Example->>Snapshot: withMutableSnapshot { itemCount.value = 0 }
+    Snapshot-->>Recomposer: 通知写入
+    Recomposer->>Composition: 标记 scope 失效
+
+    Example->>Harness: awaitIdle()
+    loop 直到 pending work 清空
+        Harness->>Snapshot: sendApplyNotifications()
+        Harness->>Clock: sendFrame(now)
+        Clock->>Recomposer: 唤醒
+        Recomposer->>Composition: 重组 CounterTree(0)
+        Composition->>Slot: 发现 repeat 里的 3 个 child 消失
+        Composition->>Applier: remove dynamic-child-0
+        Applier->>Tree: counter.children.removeAt(1)
+        Composition->>Applier: remove dynamic-child-1
+        Applier->>Tree: counter.children.removeAt(1)
+        Composition->>Applier: remove dynamic-child-2
+        Applier->>Tree: counter.children.removeAt(1)
+    end

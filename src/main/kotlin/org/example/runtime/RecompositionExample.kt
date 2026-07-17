@@ -12,21 +12,21 @@ suspend fun recompositionExample() = runHeadlessComposition("recompose") {
         CounterTree(itemCount.value)
     }
     awaitIdle()
-    dumpTree("Initial composition:")
+    dumpTree("初始组合：")
 
     // 改成 3 后，Runtime 会复用已有节点，并插入新增的两个 dynamic-child。
     Snapshot.withMutableSnapshot {
         itemCount.value = 3
     }
     awaitIdle()
-    dumpTree("After itemCount = 3:")
+    dumpTree("itemCount = 3 之后：")
 
     // 改成 0 后，Runtime 会删除循环里不再需要的动态子节点。
     Snapshot.withMutableSnapshot {
         itemCount.value = 0
     }
     awaitIdle()
-    dumpTree("After itemCount = 0:")
+    dumpTree("itemCount = 0 之后：")
 }
 
 @Composable

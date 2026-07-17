@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3400" height="4200" viewBox="0 0 3400 4200">
+  <defs>
+    <style>
+      .bg { fill: #f6f8fb; }
+      .title { font: 700 82px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #172033; }
+      .subtitle { font: 400 38px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #526071; }
+      .lane-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 4; rx: 24; }
+      .lane-title { font: 700 34px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #111827; }
+      .lane-sub { font: 500 24px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #475569; }
+      .lifeline { stroke: #94a3b8; stroke-width: 4; stroke-dasharray: 15 14; }
+      .section { fill: #ffffff; stroke: #d8e0ea; stroke-width: 3; rx: 24; }
+      .section-title { font: 700 44px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #172033; }
+      .arrow { stroke: #334155; stroke-width: 5; fill: none; marker-end: url(#arrow); }
+      .return { stroke: #64748b; stroke-width: 4; fill: none; stroke-dasharray: 12 10; marker-end: url(#arrowSoft); }
+      .msg-bg { fill: #f6f8fb; stroke: #d8e0ea; stroke-width: 2; rx: 12; }
+      .msg { font: 500 30px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #1f2937; }
+      .code { font: 500 29px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #223047; }
+      .small { font: 400 27px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #526071; }
+      .note-box { fill: #fff9ed; stroke: #f1b44c; stroke-width: 3; rx: 20; }
+      .note { font: 600 30px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #263244; }
+      .log { fill: #101827; rx: 22; }
+      .log-text { font: 500 29px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #dbeafe; }
+      .pill { fill: #172033; rx: 24; }
+      .pill-text { font: 700 26px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    </style>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowSoft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="3400" height="4200"/>
+
+  <text class="title" x="140" y="125">Compose Runtime 时序图</text>
+  <text class="subtitle" x="140" y="185">当前工程 headless 路径：runHeadlessComposition -> setContent -> awaitIdle -> Snapshot 写入 -> 重组 -> Applier 改 LogNode 树</text>
+
+  <!-- Participants -->
+  <g>
+    <rect class="lane-box" x="95" y="250" width="310" height="125"/>
+    <text class="lane-title" x="250" y="307" text-anchor="middle">示例代码</text>
+    <text class="lane-sub" x="250" y="348" text-anchor="middle">RecompositionExample</text>
+
+    <rect class="lane-box" x="500" y="250" width="310" height="125"/>
+    <text class="lane-title" x="655" y="307" text-anchor="middle">Harness</text>
+    <text class="lane-sub" x="655" y="348" text-anchor="middle">HeadlessComposition</text>
+
+    <rect class="lane-box" x="905" y="250" width="310" height="125"/>
+    <text class="lane-title" x="1060" y="307" text-anchor="middle">Snapshot</text>
+    <text class="lane-sub" x="1060" y="348" text-anchor="middle">apply observer</text>
+
+    <rect class="lane-box" x="1310" y="250" width="310" height="125"/>
+    <text class="lane-title" x="1465" y="307" text-anchor="middle">FrameClock</text>
+    <text class="lane-sub" x="1465" y="348" text-anchor="middle">BroadcastFrameClock</text>
+
+    <rect class="lane-box" x="1715" y="250" width="310" height="125"/>
+    <text class="lane-title" x="1870" y="307" text-anchor="middle">Recomposer</text>
+    <text class="lane-sub" x="1870" y="348" text-anchor="middle">run loop</text>
+
+    <rect class="lane-box" x="2120" y="250" width="310" height="125"/>
+    <text class="lane-title" x="2275" y="307" text-anchor="middle">Composition</text>
+    <text class="lane-sub" x="2275" y="348" text-anchor="middle">Slot Table</text>
+
+    <rect class="lane-box" x="2525" y="250" width="310" height="125"/>
+    <text class="lane-title" x="2680" y="307" text-anchor="middle">Applier</text>
+    <text class="lane-sub" x="2680" y="348" text-anchor="middle">LoggingApplier</text>
+
+    <rect class="lane-box" x="2930" y="250" width="310" height="125"/>
+    <text class="lane-title" x="3085" y="307" text-anchor="middle">目标树</text>
+    <text class="lane-sub" x="3085" y="348" text-anchor="middle">LogNode</text>
+  </g>
+
+  <line class="lifeline" x1="250" y1="375" x2="250" y2="3940"/>
+  <line class="lifeline" x1="655" y1="375" x2="655" y2="3940"/>
+  <line class="lifeline" x1="1060" y1="375" x2="1060" y2="3940"/>
+  <line class="lifeline" x1="1465" y1="375" x2="1465" y2="3940"/>
+  <line class="lifeline" x1="1870" y1="375" x2="1870" y2="3940"/>
+  <line class="lifeline" x1="2275" y1="375" x2="2275" y2="3940"/>
+  <line class="lifeline" x1="2680" y1="375" x2="2680" y2="3940"/>
+  <line class="lifeline" x1="3085" y1="375" x2="3085" y2="3940"/>
+
+  <!-- Section 1 -->
+  <rect class="section" x="100" y="440" width="3200" height="680"/>
+  <rect class="pill" x="140" y="480" width="190" height="52"/>
+  <text class="pill-text" x="165" y="515">1. 搭环境</text>
+  <text class="section-title" x="360" y="520">runHeadlessComposition 创建三件套，并启动 Recomposer 循环</text>
+
+  <line class="arrow" x1="655" y1="620" x2="1870" y2="620"/>
+  <rect class="msg-bg" x="920" y="575" width="705" height="58"/>
+  <text class="code" x="945" y="613">Recomposer(coroutineContext + frameClock)</text>
+
+  <line class="arrow" x1="655" y1="720" x2="2680" y2="720"/>
+  <rect class="msg-bg" x="1220" y="675" width="610" height="58"/>
+  <text class="code" x="1245" y="713">LoggingApplier(root, label)</text>
+
+  <line class="arrow" x1="655" y1="820" x2="2275" y2="820"/>
+  <rect class="msg-bg" x="1120" y="775" width="730" height="58"/>
+  <text class="code" x="1145" y="813">Composition(applier, recomposer)</text>
+
+  <line class="arrow" x1="655" y1="920" x2="1870" y2="920"/>
+  <rect class="msg-bg" x="940" y="875" width="690" height="58"/>
+  <text class="code" x="965" y="913">launch { runRecomposeAndApplyChanges() }</text>
+
+  <rect class="note-box" x="560" y="990" width="2280" height="80"/>
+  <text class="note" x="600" y="1042">此时 Recomposer 已经在协程里跑着，等待 snapshot 通知和 frame；Applier 已经绑定到 Composition。</text>
+
+  <!-- Section 2 -->
+  <rect class="section" x="100" y="1180" width="3200" height="1080"/>
+  <rect class="pill" x="140" y="1220" width="220" height="52"/>
+  <text class="pill-text" x="165" y="1255">2. 初始组合</text>
+  <text class="section-title" x="395" y="1260">setContent 执行 CounterTree(1)，Composition 通过 Applier 建出第一棵 LogNode 树</text>
+
+  <line class="arrow" x1="250" y1="1365" x2="655" y2="1365"/>
+  <rect class="msg-bg" x="305" y="1320" width="295" height="58"/>
+  <text class="code" x="326" y="1358">setContent { ... }</text>
+
+  <line class="arrow" x1="655" y1="1465" x2="2275" y2="1465"/>
+  <rect class="msg-bg" x="1075" y="1420" width="720" height="58"/>
+  <text class="code" x="1100" y="1458">composition.setContent(content)</text>
+
+  <line class="arrow" x1="250" y1="1565" x2="655" y2="1565"/>
+  <rect class="msg-bg" x="335" y="1520" width="230" height="58"/>
+  <text class="code" x="360" y="1558">awaitIdle()</text>
+
+  <line class="arrow" x1="655" y1="1665" x2="1060" y2="1665"/>
+  <rect class="msg-bg" x="700" y="1620" width="315" height="58"/>
+  <text class="code" x="725" y="1658">sendApplyNotifications()</text>
+
+  <line class="arrow" x1="655" y1="1765" x2="1465" y2="1765"/>
+  <rect class="msg-bg" x="825" y="1720" width="450" height="58"/>
+  <text class="code" x="850" y="1758">frameClock.sendFrame(now)</text>
+
+  <line class="arrow" x1="1465" y1="1865" x2="1870" y2="1865"/>
+  <rect class="msg-bg" x="1530" y="1820" width="275" height="58"/>
+  <text class="msg" x="1555" y="1858">frame 唤醒循环</text>
+
+  <line class="arrow" x1="1870" y1="1965" x2="2275" y2="1965"/>
+  <rect class="msg-bg" x="1925" y="1920" width="300" height="58"/>
+  <text class="msg" x="1950" y="1958">执行初始 composition</text>
+
+  <line class="arrow" x1="2275" y1="2065" x2="2680" y2="2065"/>
+  <rect class="msg-bg" x="2355" y="2020" width="245" height="58"/>
+  <text class="code" x="2380" y="2058">insert counter</text>
+
+  <line class="arrow" x1="2680" y1="2145" x2="3085" y2="2145"/>
+  <rect class="msg-bg" x="2745" y="2100" width="280" height="58"/>
+  <text class="msg" x="2770" y="2138">children.add(...)</text>
+
+  <rect class="log" x="255" y="2190" width="2890" height="46"/>
+  <text class="log-text" x="290" y="2223">[recompose] insert 'counter' / 'itemCount=1' / 'dynamic-child-0'</text>
+
+  <!-- Section 3 -->
+  <rect class="section" x="100" y="2320" width="3200" height="900"/>
+  <rect class="pill" x="140" y="2360" width="260" height="52"/>
+  <text class="pill-text" x="165" y="2395">3. itemCount = 3</text>
+  <text class="section-title" x="435" y="2400">Snapshot 写入触发失效；Recomposer 驱动重组；Composition 只插入新增 child</text>
+
+  <line class="arrow" x1="250" y1="2505" x2="1060" y2="2505"/>
+  <rect class="msg-bg" x="405" y="2460" width="500" height="58"/>
+  <text class="code" x="430" y="2498">withMutableSnapshot { value = 3 }</text>
+
+  <line class="return" x1="1060" y1="2605" x2="1870" y2="2605"/>
+  <rect class="msg-bg" x="1210" y="2560" width="520" height="58"/>
+  <text class="msg" x="1235" y="2598">apply observer：上报写集合</text>
+
+  <line class="arrow" x1="1870" y1="2705" x2="2275" y2="2705"/>
+  <rect class="msg-bg" x="1930" y="2660" width="290" height="58"/>
+  <text class="msg" x="1955" y="2698">标记读过它的 scope</text>
+
+  <line class="arrow" x1="250" y1="2805" x2="655" y2="2805"/>
+  <rect class="msg-bg" x="335" y="2760" width="230" height="58"/>
+  <text class="code" x="360" y="2798">awaitIdle()</text>
+
+  <line class="arrow" x1="655" y1="2905" x2="1465" y2="2905"/>
+  <rect class="msg-bg" x="850" y="2860" width="405" height="58"/>
+  <text class="msg" x="875" y="2898">发送通知 + 发送一帧</text>
+
+  <line class="arrow" x1="1465" y1="3005" x2="1870" y2="3005"/>
+  <rect class="msg-bg" x="1530" y="2960" width="275" height="58"/>
+  <text class="msg" x="1555" y="2998">frame 唤醒循环</text>
+
+  <line class="arrow" x1="1870" y1="3105" x2="2275" y2="3105"/>
+  <rect class="msg-bg" x="1920" y="3060" width="310" height="58"/>
+  <text class="msg" x="1945" y="3098">重组失效 scope</text>
+
+  <line class="arrow" x1="2275" y1="3185" x2="2680" y2="3185"/>
+  <rect class="msg-bg" x="2320" y="3140" width="315" height="58"/>
+  <text class="code" x="2345" y="3178">insert child-1 / child-2</text>
+
+  <rect class="note-box" x="720" y="3128" width="1120" height="78"/>
+  <text class="note" x="760" y="3180">counter 复用；itemCount 文本节点复用，只更新 name</text>
+
+  <!-- Section 4 -->
+  <rect class="section" x="100" y="3280" width="3200" height="680"/>
+  <rect class="pill" x="140" y="3320" width="260" height="52"/>
+  <text class="pill-text" x="165" y="3355">4. itemCount = 0</text>
+  <text class="section-title" x="435" y="3360">重组后 repeat 不再产生 child，Composition 让 Applier 删除旧节点</text>
+
+  <line class="arrow" x1="250" y1="3465" x2="1060" y2="3465"/>
+  <rect class="msg-bg" x="405" y="3420" width="500" height="58"/>
+  <text class="code" x="430" y="3458">withMutableSnapshot { value = 0 }</text>
+
+  <line class="return" x1="1060" y1="3565" x2="1870" y2="3565"/>
+  <rect class="msg-bg" x="1245" y="3520" width="455" height="58"/>
+  <text class="msg" x="1270" y="3558">通知写入，scope 再次失效</text>
+
+  <line class="arrow" x1="1870" y1="3665" x2="2275" y2="3665"/>
+  <rect class="msg-bg" x="1915" y="3620" width="325" height="58"/>
+  <text class="msg" x="1940" y="3658">重组 CounterTree(0)</text>
+
+  <line class="arrow" x1="2275" y1="3765" x2="2680" y2="3765"/>
+  <rect class="msg-bg" x="2320" y="3720" width="315" height="58"/>
+  <text class="code" x="2345" y="3758">remove child-0/1/2</text>
+
+  <line class="arrow" x1="2680" y1="3865" x2="3085" y2="3865"/>
+  <rect class="msg-bg" x="2745" y="3820" width="285" height="58"/>
+  <text class="code" x="2770" y="3858">removeAt(1)</text>
+
+  <rect class="log" x="255" y="3905" width="2890" height="46"/>
+  <text class="log-text" x="290" y="3938">[recompose] remove [dynamic-child-0] / [dynamic-child-1] / [dynamic-child-2]</text>
+
+  <rect class="note-box" x="390" y="4020" width="2620" height="90"/>
+  <text class="note" x="435" y="4076">一句话：Recomposer 管“何时重组”，Composition 管“重组结果和 slot 匹配”，Applier 管“把 diff 写进目标树”。</text>
+</svg>

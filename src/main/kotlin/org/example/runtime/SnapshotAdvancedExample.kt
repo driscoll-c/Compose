@@ -6,23 +6,23 @@ import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.snapshots.Snapshot
 
 suspend fun snapshotAdvancedExample() {
-    println("a) snapshot isolation: a snapshot is a frozen, consistent view of all state")
+    println("a) snapshot 隔离：snapshot 是所有 state 的一份冻结、一致的视图")
     isolationSection()
 
     println()
-    println("b) apply conflict: two snapshots writing the same state from the same base")
+    println("b) apply 冲突：两个 snapshot 基于同一基线写同一个 state")
     conflictSection()
 
     println()
-    println("c) custom merge policy: concurrent writes can be merged instead of failing")
+    println("c) 自定义合并策略：并发写入可以被合并而不是失败")
     mergePolicySection()
 
     println()
-    println("d) mutation policy decides what counts as a 'change'")
+    println("d) mutation policy 决定什么才算“变更”")
     equalityPolicySection()
 
     println()
-    println("e) Snapshot.observe: the read-tracking primitive behind recomposition and snapshotFlow")
+    println("e) Snapshot.observe：重组与 snapshotFlow 背后的读追踪原语")
     readObservationSection()
 }
 
@@ -31,8 +31,8 @@ private fun isolationSection() {
     // takeSnapshot 拿到的是“此刻所有 state”的一致只读视图；之后全局的修改它看不到。
     val frozen = Snapshot.takeSnapshot()
     name.value = "v2"
-    println("global snapshot reads -> ${name.value}")
-    frozen.enter { println("frozen snapshot reads -> ${name.value}") }
+    println("全局 snapshot 读到 -> ${name.value}")
+    frozen.enter { println("冻结的 snapshot 读到 -> ${name.value}") }
     frozen.dispose()
 }
 
@@ -44,10 +44,10 @@ private fun conflictSection() {
     try {
         first.enter { counter.value += 1 }
         second.enter { counter.value += 10 }
-        println("apply first  -> succeeded=${first.apply().succeeded}")
+        println("apply 第一个 -> succeeded=${first.apply().succeeded}")
         // 默认的 structuralEqualityPolicy 不知道怎么合并两笔并发写入，第二个 apply 失败。
-        println("apply second -> succeeded=${second.apply().succeeded} (write conflict)")
-        println("counter after the conflict = ${counter.value}")
+        println("apply 第二个 -> succeeded=${second.apply().succeeded}（写冲突）")
+        println("冲突之后 counter = ${counter.value}")
     } finally {
         first.dispose()
         second.dispose()
@@ -62,9 +62,9 @@ private fun mergePolicySection() {
     try {
         first.enter { counter.value += 1 }
         second.enter { counter.value += 10 }
-        println("apply first  -> succeeded=${first.apply().succeeded}")
-        println("apply second -> succeeded=${second.apply().succeeded} (merged by the policy)")
-        println("merged counter = ${counter.value}")
+        println("apply 第一个 -> succeeded=${first.apply().succeeded}")
+        println("apply 第二个 -> succeeded=${second.apply().succeeded}（由策略合并）")
+        println("合并后的 counter = ${counter.value}")
     } finally {
         first.dispose()
         second.dispose()
@@ -97,7 +97,7 @@ private fun equalityPolicySection() {
     } finally {
         handle.dispose()
     }
-    println("states reported as changed after writing equal values: $reported")
+    println("写入相等值之后被报告为变更的 state：$reported")
 }
 
 private fun readObservationSection() {
@@ -119,7 +119,7 @@ private fun readObservationSection() {
         return reads
     }
 
-    println("flag=true  -> render() reads ${observedReads()}")
+    println("flag=true  -> render() 读取了 ${observedReads()}")
     flag.value = false
-    println("flag=false -> render() reads ${observedReads()} (the dependency set changed with the branch)")
+    println("flag=false -> render() 读取了 ${observedReads()}（依赖集合随分支变化）")
 }

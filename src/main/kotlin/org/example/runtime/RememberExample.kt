@@ -19,27 +19,27 @@ suspend fun rememberExample() = runHeadlessComposition("remember") {
         RememberTree(label.value, tokens)
     }
     awaitIdle()
-    dumpTree("Initial composition (compositions=$compositions):")
+    dumpTree("初始组合（compositions=$compositions）：")
 
     // label 改变会触发重组，同时让 remember(label) 重新计算。
     Snapshot.withMutableSnapshot {
         label.value = "beta"
     }
     awaitIdle()
-    dumpTree("After label = beta (compositions=$compositions):")
+    dumpTree("label = beta 之后（compositions=$compositions）：")
 
     // mutableStateOf 默认使用结构相等策略；再次赋相同的 beta 不会触发有效失效。
     Snapshot.withMutableSnapshot {
         label.value = "beta"
     }
     awaitIdle()
-    dumpTree("After assigning beta again; structural equality prevents invalidation (compositions=$compositions):")
+    dumpTree("再次赋值 beta 之后；结构相等避免了失效（compositions=$compositions）：")
 
     Snapshot.withMutableSnapshot {
         label.value = "gamma"
     }
     awaitIdle()
-    dumpTree("After label = gamma (compositions=$compositions):")
+    dumpTree("label = gamma 之后（compositions=$compositions）：")
 }
 
 @Composable
@@ -63,7 +63,7 @@ private class TokenFactory {
         // token 的递增可以直观看出 remember block 到底有没有重新执行。
         nextId += 1
         val token = "token-$nextId"
-        println("calculate $reason -> $token")
+        println("计算 $reason -> $token")
         return token
     }
 }

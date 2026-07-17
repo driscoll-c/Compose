@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="2050" viewBox="0 0 2600 2050">
+  <defs>
+    <style>
+      .bg { fill: #f6f8fb; }
+      .title { font: 700 72px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #172033; }
+      .subtitle { font: 400 34px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #526071; }
+      .section { font: 700 40px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #172033; }
+      .box-title { font: 700 38px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #111827; }
+      .box-body { font: 400 29px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #283448; }
+      .small { font: 400 25px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #4a5568; }
+      .code { font: 500 28px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #223047; }
+      .note { font: 500 30px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #1f2937; }
+      .card { fill: #ffffff; stroke: #d8e0ea; stroke-width: 3; rx: 28; }
+      .setup { fill: #fff9ed; stroke: #f1b44c; }
+      .snapshot { fill: #eefdf8; stroke: #22a981; }
+      .recomposer { fill: #edf6ff; stroke: #3988d8; }
+      .composition { fill: #f2efff; stroke: #7c5be8; }
+      .applier { fill: #fff2f2; stroke: #e25555; }
+      .tree { fill: #effaf1; stroke: #48a868; }
+      .slot { fill: #f7f7ff; stroke: #9aa4ff; }
+      .arrow { stroke: #344256; stroke-width: 5; fill: none; marker-end: url(#arrow); }
+      .arrow-soft { stroke: #637083; stroke-width: 4; fill: none; marker-end: url(#arrowSoft); stroke-dasharray: 14 12; }
+      .log { fill: #101827; rx: 22; }
+      .log-text { font: 500 27px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #dbeafe; }
+      .pill { fill: #172033; rx: 24; }
+      .pill-text { font: 700 26px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    </style>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#344256"/>
+    </marker>
+    <marker id="arrowSoft" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#637083"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="2600" height="2050"/>
+
+  <text class="title" x="120" y="120">Recomposer + Composition + Applier 的运行机制</text>
+  <text class="subtitle" x="120" y="178">基于当前工程的 headless 示例：LogNode / LoggingApplier 把 Compose Runtime 的改树过程打印出来</text>
+
+  <rect class="setup card" x="120" y="240" width="2360" height="250"/>
+  <text class="section" x="165" y="300">1. 先搭一个最小 Compose Runtime 环境</text>
+  <text class="code" x="165" y="360">val recomposer = Recomposer(coroutineContext + frameClock)</text>
+  <text class="code" x="165" y="405">val applier = LoggingApplier(root, label)</text>
+  <text class="code" x="165" y="450">val composition = Composition(applier, recomposer)</text>
+  <text class="code" x="1340" y="360">launch(frameClock) {</text>
+  <text class="code" x="1340" y="405">    recomposer.runRecomposeAndApplyChanges()</text>
+  <text class="code" x="1340" y="450">}</text>
+
+  <text class="section" x="120" y="590">2. 初始组合：setContent 让 Composition 执行 @Composable，并通过 Applier 建树</text>
+
+  <rect class="composition card" x="120" y="640" width="500" height="230"/>
+  <text class="box-title" x="160" y="700">Composition</text>
+  <text class="box-body" x="160" y="752">执行 setContent 里的</text>
+  <text class="code" x="160" y="795">CounterTree(itemCount)</text>
+  <text class="box-body" x="160" y="840">维护 Slot Table 与节点位置</text>
+
+  <rect class="slot card" x="760" y="640" width="500" height="230"/>
+  <text class="box-title" x="800" y="700">ComposeNode</text>
+  <text class="box-body" x="800" y="752">factory 创建 LogNode</text>
+  <text class="box-body" x="800" y="795">Updater 更新已有节点参数</text>
+  <text class="small" x="800" y="840">RuntimeGroup / RuntimeText 都走这里</text>
+
+  <rect class="applier card" x="1400" y="640" width="500" height="230"/>
+  <text class="box-title" x="1440" y="700">LoggingApplier</text>
+  <text class="box-body" x="1440" y="752">insertTopDown</text>
+  <text class="box-body" x="1440" y="795">remove / move / onClear</text>
+  <text class="small" x="1440" y="840">它只负责改目标树</text>
+
+  <rect class="tree card" x="2040" y="640" width="440" height="230"/>
+  <text class="box-title" x="2080" y="700">LogNode 树</text>
+  <text class="box-body" x="2080" y="752">recompose-root</text>
+  <text class="box-body" x="2080" y="795">└─ counter</text>
+  <text class="box-body" x="2080" y="838">   ├─ itemCount=1</text>
+
+  <path class="arrow" d="M 620 755 L 750 755"/>
+  <path class="arrow" d="M 1260 755 L 1390 755"/>
+  <path class="arrow" d="M 1900 755 L 2030 755"/>
+
+  <rect class="log" x="190" y="930" width="2220" height="150"/>
+  <text class="log-text" x="230" y="985">[recompose] insert 'counter' into 'recompose-root' at 0</text>
+  <text class="log-text" x="230" y="1030">[recompose] insert 'itemCount=1' into 'counter' at 0</text>
+  <text class="log-text" x="230" y="1075">[recompose] insert 'dynamic-child-0' into 'counter' at 1</text>
+
+  <text class="section" x="120" y="1190">3. 状态写入后的重组：Snapshot 通知 Recomposer，Composition 算变化，Applier 执行变化</text>
+
+  <rect class="snapshot card" x="120" y="1245" width="420" height="230"/>
+  <text class="box-title" x="160" y="1305">Snapshot</text>
+  <text class="box-body" x="160" y="1357">withMutableSnapshot</text>
+  <text class="code" x="160" y="1400">itemCount.value = 3</text>
+  <text class="small" x="160" y="1445">apply 后发出写集合通知</text>
+
+  <rect class="recomposer card" x="660" y="1245" width="420" height="230"/>
+  <text class="box-title" x="700" y="1305">Recomposer</text>
+  <text class="box-body" x="700" y="1357">收到失效通知</text>
+  <text class="box-body" x="700" y="1400">等待 frameClock</text>
+  <text class="small" x="700" y="1445">决定何时重组</text>
+
+  <rect class="composition card" x="1200" y="1245" width="480" height="230"/>
+  <text class="box-title" x="1240" y="1305">Composition</text>
+  <text class="box-body" x="1240" y="1357">只重组读过该 state 的 scope</text>
+  <text class="box-body" x="1240" y="1400">对比新旧 Slot Table</text>
+  <text class="small" x="1240" y="1445">得出 insert / remove / move / update</text>
+
+  <rect class="applier card" x="1800" y="1245" width="300" height="230"/>
+  <text class="box-title" x="1840" y="1305">Applier</text>
+  <text class="box-body" x="1840" y="1357">应用差异</text>
+  <text class="box-body" x="1840" y="1400">改 LogNode</text>
+  <text class="small" x="1840" y="1445">UI 层则改 LayoutNode</text>
+
+  <rect class="tree card" x="2220" y="1245" width="260" height="230"/>
+  <text class="box-title" x="2260" y="1305">目标树</text>
+  <text class="box-body" x="2260" y="1357">结构更新</text>
+  <text class="box-body" x="2260" y="1400">状态复用</text>
+  <text class="box-body" x="2260" y="1443">节点复用</text>
+
+  <path class="arrow" d="M 540 1360 L 650 1360"/>
+  <path class="arrow" d="M 1080 1360 L 1190 1360"/>
+  <path class="arrow" d="M 1680 1360 L 1790 1360"/>
+  <path class="arrow" d="M 2100 1360 L 2210 1360"/>
+
+  <path class="arrow-soft" d="M 870 1240 C 870 1130, 330 1130, 330 1240"/>
+  <text class="small" x="455" y="1150">headless 环境里 awaitIdle 手动发送 Snapshot 通知和 frame</text>
+
+  <rect class="card" x="120" y="1585" width="760" height="330"/>
+  <rect class="pill" x="160" y="1625" width="135" height="48"/>
+  <text class="pill-text" x="183" y="1658">职责</text>
+  <text class="note" x="160" y="1730">Recomposer：决定什么时候跑重组</text>
+  <text class="note" x="160" y="1790">Composition：决定重组后应该变成什么</text>
+  <text class="note" x="160" y="1850">Applier：把变化真正写到目标树</text>
+
+  <rect class="card" x="980" y="1585" width="700" height="330"/>
+  <rect class="pill" x="1020" y="1625" width="180" height="48"/>
+  <text class="pill-text" x="1043" y="1658">key(item)</text>
+  <text class="note" x="1020" y="1730">不只是“刷新列表”：它改变 group 身份匹配</text>
+  <text class="note" x="1020" y="1790">匹配到同一身份但位置变了</text>
+  <text class="note" x="1020" y="1850">Composition 会让 Applier.move，而不是重建</text>
+
+  <rect class="card" x="1780" y="1585" width="700" height="330"/>
+  <rect class="pill" x="1820" y="1625" width="190" height="48"/>
+  <text class="pill-text" x="1843" y="1658">源码对应</text>
+  <text class="note" x="1820" y="1730">HeadlessRuntime.kt：搭环境 + LoggingApplier</text>
+  <text class="note" x="1820" y="1790">RecompositionExample.kt：insert / remove</text>
+  <text class="note" x="1820" y="1850">KeyAndSlotExample.kt：key 后触发 move</text>
+</svg>

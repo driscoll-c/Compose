@@ -1,0 +1,345 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3430" height="5540" viewBox="0 0 3430 5540">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .participant { fill: #e8e8e8; stroke: #999999; stroke-width: 2; }
+      .participant-title { font: 700 25px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #111111; }
+      .participant-sub { font: 500 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #333333; }
+      .lifeline { stroke: #777777; stroke-width: 2; stroke-dasharray: 8 8; }
+      .message-line { stroke: #333333; stroke-width: 3; marker-end: url(#arrow); }
+      .message-line.dashed { stroke-dasharray: 12 8; marker-end: url(#arrow); }
+      .message-text { font: 500 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #111111; }
+      .note { fill: #fff5ad; stroke: #999999; stroke-width: 2; }
+      .note-text { font: 600 25px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #111111; }
+      .loop { fill: none; stroke: #555555; stroke-width: 2; }
+      .loop-tab { fill: #eeeeee; stroke: #555555; stroke-width: 2; }
+      .loop-label { font: 700 23px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #111111; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333333"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="3430" height="5540"/>
+  
+    <rect class="participant" x="130" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="275" y="159" text-anchor="middle">示例代码</text>
+    <text class="participant-sub" x="275" y="192" text-anchor="middle">RecompositionExample</text>
+  
+
+    <rect class="participant" x="490" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="635" y="159" text-anchor="middle">HeadlessCompositionHarness</text>
+    
+  
+
+    <rect class="participant" x="850" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="995" y="159" text-anchor="middle">Snapshot 系统</text>
+    
+  
+
+    <rect class="participant" x="1210" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="1355" y="159" text-anchor="middle">BroadcastFrameClock</text>
+    
+  
+
+    <rect class="participant" x="1570" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="1715" y="159" text-anchor="middle">Recomposer</text>
+    
+  
+
+    <rect class="participant" x="1930" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="2075" y="159" text-anchor="middle">Composition</text>
+    
+  
+
+    <rect class="participant" x="2290" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="2435" y="159" text-anchor="middle">Slot Table</text>
+    
+  
+
+    <rect class="participant" x="2650" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="2795" y="159" text-anchor="middle">LoggingApplier</text>
+    
+  
+
+    <rect class="participant" x="3010" y="120" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="3155" y="159" text-anchor="middle">LogNode 树</text>
+    
+  
+  <line class="lifeline" x1="275" y1="216" x2="275" y2="5314"/>
+<line class="lifeline" x1="635" y1="216" x2="635" y2="5314"/>
+<line class="lifeline" x1="995" y1="216" x2="995" y2="5314"/>
+<line class="lifeline" x1="1355" y1="216" x2="1355" y2="5314"/>
+<line class="lifeline" x1="1715" y1="216" x2="1715" y2="5314"/>
+<line class="lifeline" x1="2075" y1="216" x2="2075" y2="5314"/>
+<line class="lifeline" x1="2435" y1="216" x2="2435" y2="5314"/>
+<line class="lifeline" x1="2795" y1="216" x2="2795" y2="5314"/>
+<line class="lifeline" x1="3155" y1="216" x2="3155" y2="5314"/>
+  
+    <rect class="note" x="505" y="390" width="1700" height="64" rx="4"/>
+    <text class="note-text" x="1355" y="431" text-anchor="middle">runHeadlessComposition 搭环境</text>
+  
+
+    <text class="message-text" x="1175" y="475" text-anchor="middle">1. 创建 Recomposer(coroutineContext + frameClock)</text>
+    <line class="message-line" x1="655" y1="488" x2="1693" y2="488"/>
+  
+
+    <text class="message-text" x="1715" y="561" text-anchor="middle">2. 创建 LoggingApplier(root)</text>
+    <line class="message-line" x1="655" y1="574" x2="2773" y2="574"/>
+  
+
+    <text class="message-text" x="1355" y="647" text-anchor="middle">3. 创建 Composition(applier, recomposer)</text>
+    <line class="message-line" x1="655" y1="660" x2="2053" y2="660"/>
+  
+
+    <text class="message-text" x="1175" y="733" text-anchor="middle">4. launch { runRecomposeAndApplyChanges() }</text>
+    <line class="message-line" x1="655" y1="746" x2="1693" y2="746"/>
+  
+
+    <rect class="note" x="145" y="832" width="3140" height="64" rx="4"/>
+    <text class="note-text" x="1715" y="873" text-anchor="middle">第一次 setContent</text>
+  
+
+    <text class="message-text" x="455" y="917" text-anchor="middle">5. setContent { CounterTree(itemCount.value) }</text>
+    <line class="message-line" x1="295" y1="930" x2="613" y2="930"/>
+  
+
+    <text class="message-text" x="1355" y="1003" text-anchor="middle">6. composition.setContent(content)</text>
+    <line class="message-line" x1="655" y1="1016" x2="2053" y2="1016"/>
+  
+
+    <text class="message-text" x="455" y="1089" text-anchor="middle">7. awaitIdle()</text>
+    <line class="message-line" x1="295" y1="1102" x2="613" y2="1102"/>
+  
+
+    <rect class="loop" x="85" y="1188" width="3260" height="1040" rx="4"/>
+    <path class="loop-tab" d="M 85 1188 H 395 L 435 1228 H 85 Z"/>
+    <text class="loop-label" x="109" y="1217">loop 直到 recomposer.hasPendingWork == false</text>
+  
+
+    <text class="message-text" x="815" y="1247" text-anchor="middle">8. sendApplyNotifications()</text>
+    <line class="message-line" x1="655" y1="1260" x2="973" y2="1260"/>
+  
+
+    <text class="message-text" x="995" y="1333" text-anchor="middle">9. sendFrame(now)</text>
+    <line class="message-line" x1="655" y1="1346" x2="1333" y2="1346"/>
+  
+
+    <text class="message-text" x="1535" y="1419" text-anchor="middle">10. 唤醒重组循环</text>
+    <line class="message-line" x1="1375" y1="1432" x2="1693" y2="1432"/>
+  
+
+    <text class="message-text" x="1895" y="1505" text-anchor="middle">11. 执行初始 composition</text>
+    <line class="message-line" x1="1735" y1="1518" x2="2053" y2="1518"/>
+  
+
+    <text class="message-text" x="2255" y="1591" text-anchor="middle">12. 记录 group / remember / node 位置</text>
+    <line class="message-line" x1="2095" y1="1604" x2="2413" y2="1604"/>
+  
+
+    <text class="message-text" x="2435" y="1677" text-anchor="middle">13. insert counter</text>
+    <line class="message-line" x1="2095" y1="1690" x2="2773" y2="1690"/>
+  
+
+    <text class="message-text" x="2975" y="1763" text-anchor="middle">14. root.children.add(counter)</text>
+    <line class="message-line" x1="2815" y1="1776" x2="3133" y2="1776"/>
+  
+
+    <text class="message-text" x="2435" y="1849" text-anchor="middle">15. insert itemCount=1</text>
+    <line class="message-line" x1="2095" y1="1862" x2="2773" y2="1862"/>
+  
+
+    <text class="message-text" x="2975" y="1935" text-anchor="middle">16. counter.children.add(text)</text>
+    <line class="message-line" x1="2815" y1="1948" x2="3133" y2="1948"/>
+  
+
+    <text class="message-text" x="2435" y="2021" text-anchor="middle">17. insert dynamic-child-0</text>
+    <line class="message-line" x1="2095" y1="2034" x2="2773" y2="2034"/>
+  
+
+    <text class="message-text" x="2975" y="2107" text-anchor="middle">18. counter.children.add(child)</text>
+    <line class="message-line" x1="2815" y1="2120" x2="3133" y2="2120"/>
+  
+
+    <rect class="note" x="145" y="2232" width="3140" height="64" rx="4"/>
+    <text class="note-text" x="1715" y="2273" text-anchor="middle">state 从 1 改成 3</text>
+  
+
+    <text class="message-text" x="635" y="2317" text-anchor="middle">19. withMutableSnapshot { itemCount.value = 3 }</text>
+    <line class="message-line" x1="295" y1="2330" x2="973" y2="2330"/>
+  
+
+    <text class="message-text" x="1355" y="2403" text-anchor="middle">20. apply observer 通知：有 state 被写入</text>
+    <line class="message-line dashed" x1="1015" y1="2416" x2="1693" y2="2416"/>
+  
+
+    <text class="message-text" x="1895" y="2489" text-anchor="middle">21. 标记读取 itemCount 的 scope 失效</text>
+    <line class="message-line" x1="1735" y1="2502" x2="2053" y2="2502"/>
+  
+
+    <text class="message-text" x="455" y="2575" text-anchor="middle">22. awaitIdle()</text>
+    <line class="message-line" x1="295" y1="2588" x2="613" y2="2588"/>
+  
+
+    <rect class="loop" x="85" y="2674" width="3260" height="1040" rx="4"/>
+    <path class="loop-tab" d="M 85 2674 H 395 L 435 2714 H 85 Z"/>
+    <text class="loop-label" x="109" y="2703">loop 直到 pending work 清空</text>
+  
+
+    <text class="message-text" x="815" y="2733" text-anchor="middle">23. sendApplyNotifications()</text>
+    <line class="message-line" x1="655" y1="2746" x2="973" y2="2746"/>
+  
+
+    <text class="message-text" x="995" y="2819" text-anchor="middle">24. sendFrame(now)</text>
+    <line class="message-line" x1="655" y1="2832" x2="1333" y2="2832"/>
+  
+
+    <text class="message-text" x="1535" y="2905" text-anchor="middle">25. 唤醒</text>
+    <line class="message-line" x1="1375" y1="2918" x2="1693" y2="2918"/>
+  
+
+    <text class="message-text" x="1895" y="2991" text-anchor="middle">26. 只重组失效 scope</text>
+    <line class="message-line" x1="1735" y1="3004" x2="2053" y2="3004"/>
+  
+
+    <text class="message-text" x="2255" y="3077" text-anchor="middle">27. 对比旧 slot 与新调用结果</text>
+    <line class="message-line" x1="2095" y1="3090" x2="2413" y2="3090"/>
+  
+
+    <text class="message-text" x="2615" y="3163" text-anchor="middle">28. 复用 counter 节点</text>
+    <line class="message-line" x1="2095" y1="3176" x2="3133" y2="3176"/>
+  
+
+    <text class="message-text" x="2615" y="3249" text-anchor="middle">29. 复用 itemCount 文本节点，更新 name</text>
+    <line class="message-line" x1="2095" y1="3262" x2="3133" y2="3262"/>
+  
+
+    <text class="message-text" x="2435" y="3335" text-anchor="middle">30. insert dynamic-child-1</text>
+    <line class="message-line" x1="2095" y1="3348" x2="2773" y2="3348"/>
+  
+
+    <text class="message-text" x="2975" y="3421" text-anchor="middle">31. counter.children.add(index=2)</text>
+    <line class="message-line" x1="2815" y1="3434" x2="3133" y2="3434"/>
+  
+
+    <text class="message-text" x="2435" y="3507" text-anchor="middle">32. insert dynamic-child-2</text>
+    <line class="message-line" x1="2095" y1="3520" x2="2773" y2="3520"/>
+  
+
+    <text class="message-text" x="2975" y="3593" text-anchor="middle">33. counter.children.add(index=3)</text>
+    <line class="message-line" x1="2815" y1="3606" x2="3133" y2="3606"/>
+  
+
+    <rect class="note" x="145" y="3718" width="3140" height="64" rx="4"/>
+    <text class="note-text" x="1715" y="3759" text-anchor="middle">state 从 3 改成 0</text>
+  
+
+    <text class="message-text" x="635" y="3803" text-anchor="middle">34. withMutableSnapshot { itemCount.value = 0 }</text>
+    <line class="message-line" x1="295" y1="3816" x2="973" y2="3816"/>
+  
+
+    <text class="message-text" x="1355" y="3889" text-anchor="middle">35. 通知写入</text>
+    <line class="message-line dashed" x1="1015" y1="3902" x2="1693" y2="3902"/>
+  
+
+    <text class="message-text" x="1895" y="3975" text-anchor="middle">36. 标记 scope 失效</text>
+    <line class="message-line" x1="1735" y1="3988" x2="2053" y2="3988"/>
+  
+
+    <text class="message-text" x="455" y="4061" text-anchor="middle">37. awaitIdle()</text>
+    <line class="message-line" x1="295" y1="4074" x2="613" y2="4074"/>
+  
+
+    <rect class="loop" x="85" y="4160" width="3260" height="1040" rx="4"/>
+    <path class="loop-tab" d="M 85 4160 H 395 L 435 4200 H 85 Z"/>
+    <text class="loop-label" x="109" y="4189">loop 直到 pending work 清空</text>
+  
+
+    <text class="message-text" x="815" y="4219" text-anchor="middle">38. sendApplyNotifications()</text>
+    <line class="message-line" x1="655" y1="4232" x2="973" y2="4232"/>
+  
+
+    <text class="message-text" x="995" y="4305" text-anchor="middle">39. sendFrame(now)</text>
+    <line class="message-line" x1="655" y1="4318" x2="1333" y2="4318"/>
+  
+
+    <text class="message-text" x="1535" y="4391" text-anchor="middle">40. 唤醒</text>
+    <line class="message-line" x1="1375" y1="4404" x2="1693" y2="4404"/>
+  
+
+    <text class="message-text" x="1895" y="4477" text-anchor="middle">41. 重组 CounterTree(0)</text>
+    <line class="message-line" x1="1735" y1="4490" x2="2053" y2="4490"/>
+  
+
+    <text class="message-text" x="2255" y="4563" text-anchor="middle">42. 发现 repeat 里的 3 个 child 消失</text>
+    <line class="message-line" x1="2095" y1="4576" x2="2413" y2="4576"/>
+  
+
+    <text class="message-text" x="2435" y="4649" text-anchor="middle">43. remove dynamic-child-0</text>
+    <line class="message-line" x1="2095" y1="4662" x2="2773" y2="4662"/>
+  
+
+    <text class="message-text" x="2975" y="4735" text-anchor="middle">44. counter.children.removeAt(1)</text>
+    <line class="message-line" x1="2815" y1="4748" x2="3133" y2="4748"/>
+  
+
+    <text class="message-text" x="2435" y="4821" text-anchor="middle">45. remove dynamic-child-1</text>
+    <line class="message-line" x1="2095" y1="4834" x2="2773" y2="4834"/>
+  
+
+    <text class="message-text" x="2975" y="4907" text-anchor="middle">46. counter.children.removeAt(1)</text>
+    <line class="message-line" x1="2815" y1="4920" x2="3133" y2="4920"/>
+  
+
+    <text class="message-text" x="2435" y="4993" text-anchor="middle">47. remove dynamic-child-2</text>
+    <line class="message-line" x1="2095" y1="5006" x2="2773" y2="5006"/>
+  
+
+    <text class="message-text" x="2975" y="5079" text-anchor="middle">48. counter.children.removeAt(1)</text>
+    <line class="message-line" x1="2815" y1="5092" x2="3133" y2="5092"/>
+  
+  
+    <rect class="participant" x="130" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="275" y="5353" text-anchor="middle">示例代码</text>
+    <text class="participant-sub" x="275" y="5386" text-anchor="middle">RecompositionExample</text>
+  
+
+    <rect class="participant" x="490" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="635" y="5353" text-anchor="middle">HeadlessCompositionHarness</text>
+    
+  
+
+    <rect class="participant" x="850" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="995" y="5353" text-anchor="middle">Snapshot 系统</text>
+    
+  
+
+    <rect class="participant" x="1210" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="1355" y="5353" text-anchor="middle">BroadcastFrameClock</text>
+    
+  
+
+    <rect class="participant" x="1570" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="1715" y="5353" text-anchor="middle">Recomposer</text>
+    
+  
+
+    <rect class="participant" x="1930" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="2075" y="5353" text-anchor="middle">Composition</text>
+    
+  
+
+    <rect class="participant" x="2290" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="2435" y="5353" text-anchor="middle">Slot Table</text>
+    
+  
+
+    <rect class="participant" x="2650" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="2795" y="5353" text-anchor="middle">LoggingApplier</text>
+    
+  
+
+    <rect class="participant" x="3010" y="5314" width="290" height="96" rx="8"/>
+    <text class="participant-title" x="3155" y="5353" text-anchor="middle">LogNode 树</text>
+    
+  
+</svg>
